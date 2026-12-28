@@ -128,6 +128,15 @@ jobs:
           [ -f $PLATFORM_FILE ] && cat $PLATFORM_FILE >> openwrt/.config
           [ -f $CONFIG_FILE ] && cat $CONFIG_FILE >> openwrt/.config
           cd openwrt
+          # .config 会被 make 直接 include，出现非“注释 / CONFIG_x=y / 空行”的行会报 missing separator，
+          # 所以这里先做一次语法体检，问题在日志里一目了然
+          BAD=$(awk '!/^(#.*|CONFIG_[A-Za-z0-9_-]+=.*|[[:space:]]*)$/{printf "%d: %s\n", NR, $0}' .config)
+          if [ -n "$BAD" ]; then
+            echo "生成的 .config 里有非法行（会被 make 判为 missing separator）："
+            echo "$BAD"
+            exit 1
+          fi
+          echo "配置行数: $(wc -l < .config)"
           chmod +x $GITHUB_WORKSPACE/$SETTINGS_SH && $GITHUB_WORKSPACE/$SETTINGS_SH
 
       - name: 下载文件
