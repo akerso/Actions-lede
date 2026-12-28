@@ -1,15 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""给 ImmortalWrt 源码树补全 HINLINK H66K (RK3568) 设备支持。
-
-用法： python3 scripts/port-immortalwrt-h66k.py <immortalwrt 源码目录>
-
-做四件事（全部幂等，重复执行不会产生重复内容）：
-  1. 把 U-Boot 的板级 defconfig / u-boot.dtsi 放进 package/boot/uboot-rockchip/src
-  2. 在 uboot-rockchip/Makefile 里登记 U-Boot/hinlink-h66k-rk3568 并加入 UBOOT_TARGETS
-  3. 在 target/linux/rockchip/image/armv8.mk 里登记 hinlink_h66k 设备
-  4. 在 rockchip armv8 的 02_network 里加上网口与 MAC 的板级映射
-"""
 
 import shutil
 import sys

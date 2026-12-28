@@ -1,9 +1,4 @@
 #!/bin/bash
-# 对应你现有的 scripts/init-settings.sh：
-#   1. 默认网关改成 192.168.2.1
-#   2. files/etc/config/* 权限修正
-#   3. homeproxy 规则与 DNS（feed 里有 homeproxy 才处理，失败不影响编译）
-# 运行目录必须是 ImmortalWrt 源码根目录。
 
 set -u
 
