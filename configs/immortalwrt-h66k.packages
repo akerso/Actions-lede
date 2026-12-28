@@ -1,0 +1,56 @@
+# 来源：akerso/Actions-lede 的 configs/Packages-L.txt（轻量版），逐行保持一致，
+# 方便你直接和原来那份对比。ImmortalWrt 侧的差异只有三处：
+#   luci-theme-design —— ImmortalWrt 没有这个主题（只有 argon/bootstrap/footstrap/material），该行会被忽略，
+#                        默认主题是自带的 argon；想换可改成 luci-theme-material 之类。
+#   autocore         —— LEDE 专有组件，ImmortalWrt 没有；CPU 状态由 luci-mod-status 自带，不需要它。
+#   其余 =y 的项（autoreboot / ramfree / upnp / cpufreq / automount / htop）ImmortalWrt 官方源都有。
+# 未被任何 feed 提供的符号，kconfig 只会在 make defconfig 时警告并忽略，不会中断编译。
+
+# 主题调整
+CONFIG_PACKAGE_luci-theme-design=y
+# 科学插件调整
+CONFIG_PACKAGE_luci-app-homeproxy=n
+CONFIG_PACKAGE_luci-app-openclash=n
+CONFIG_PACKAGE_luci-app-passwall=n
+# 下面几个不编译（我只用homeproxy..有ipv6）
+CONFIG_PACKAGE_luci-app-passwall2=n
+CONFIG_PACKAGE_luci-app-nikki=n
+CONFIG_PACKAGE_luci-app-momo=n
+CONFIG_PACKAGE_luci-app-daed=n
+# luci插件调整
+CONFIG_PACKAGE_luci-app-accesscontrol=n
+CONFIG_PACKAGE_luci-app-adguardhome=n
+CONFIG_PACKAGE_luci-app-autoreboot=y
+CONFIG_PACKAGE_luci-app-ddns-go=n
+CONFIG_PACKAGE_luci-app-lucky=n
+CONFIG_PACKAGE_luci-app-mosdns=n
+CONFIG_PACKAGE_luci-app-ramfree=y
+CONFIG_PACKAGE_luci-app-rtp2httpd=n
+CONFIG_PACKAGE_luci-app-samba4=n
+CONFIG_PACKAGE_luci-app-smartdns=n
+CONFIG_PACKAGE_luci-app-syncdial=n
+CONFIG_PACKAGE_luci-app-ssr-plus=n
+CONFIG_PACKAGE_luci-app-timecontrol=n
+CONFIG_PACKAGE_luci-app-ttyd=n
+CONFIG_PACKAGE_luci-app-upnp=y
+CONFIG_PACKAGE_luci-app-usb-printer=n
+CONFIG_PACKAGE_luci-app-vlmcsd=n
+CONFIG_PACKAGE_luci-app-vsftpd=n
+CONFIG_PACKAGE_luci-app-wol=n
+CONFIG_PACKAGE_luci-app-wolplus=n
+# 流量统计(可能会有冲突)
+CONFIG_PACKAGE_luci-app-nlbwmon=n
+CONFIG_PACKAGE_luci-app-statistics=n
+CONFIG_PACKAGE_luci-app-vnstat2=n
+CONFIG_PACKAGE_luci-app-wrtbwmon=n
+# 内核模块调整
+CONFIG_PACKAGE_kmod-usb-net-rndis=n
+# usb rndis（远程网络驱动接口规范）支持，用于 USB 共享网络（如手机 USB 共享）
+CONFIG_PACKAGE_kmod-usb-storage=n
+# usb storage  USB 存储设备提供驱动支持，挂载和管理 U 盘、移动硬盘、存储卡（如 SD 卡）等 USB 存储设备
+# 组件调整
+CONFIG_PACKAGE_autocore=y
+CONFIG_PACKAGE_automount=y
+CONFIG_PACKAGE_autosamba=n
+CONFIG_PACKAGE_htop=y
+CONFIG_PACKAGE_iperf3=n

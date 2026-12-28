@@ -1,0 +1,14 @@
+# 目标平台：对应你现有的 configs/Target-rockchip-L.txt
+# 只改了两处：设备名换成本仓库注入的 hinlink_h66k；
+# MULTI_PROFILE 去掉（只编一个设备，不需要多 profile 菜单）。
+CONFIG_TARGET_rockchip=y
+CONFIG_TARGET_rockchip_armv8=y
+CONFIG_TARGET_DEVICE_rockchip_armv8_DEVICE_hinlink_h66k=y
+
+# rootfs（和你现在一致：squashfs、300M、不要 ext4 根）
+CONFIG_TARGET_ROOTFS_EXT4FS=n
+CONFIG_TARGET_ROOTFS_SQUASHFS=y
+CONFIG_TARGET_ROOTFS_PARTSIZE=300
+
+# luci
+CONFIG_PACKAGE_luci-app-cpufreq=y
