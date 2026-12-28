@@ -152,6 +152,10 @@ jobs:
             || { echo "设备 hinlink_h66k 没有选中（检查 configs/immortalwrt-h66k.target 的符号写法）"; exit 1; }
           grep -q 'CONFIG_PACKAGE_luci-app-rtp2httpd=y' .config \
             || { echo "rtp2httpd 没有被选中"; exit 1; }
+          grep -q 'CONFIG_PACKAGE_luci=y' .config \
+            || { echo "LuCI 主体（luci 元包）没被选中，网页界面会打不开"; exit 1; }
+          grep -q 'CONFIG_PACKAGE_uhttpd=y' .config \
+            || { echo "uhttpd 没被选中，网页界面会打不开"; exit 1; }
           grep -E '^CONFIG_TARGET_ROOTFS_(SQUASHFS|EXT4FS|PARTSIZE)=' .config || true
           make download -j8 V=10
           find dl -size -1024c -exec ls -l {} \;
@@ -192,6 +196,7 @@ jobs:
           # config.buildinfo 和 *.manifest 保留，随固件一起发到 Release
           ls -lh
           echo "FIRMWARE=$PWD" >> $GITHUB_ENV
+          echo "FILE_DATE=$(date +%Y.%m.%d)" >> $GITHUB_ENV
           echo "status=success" >> $GITHUB_OUTPUT
 
       - name: 固件重命名
@@ -199,17 +204,23 @@ jobs:
         shell: bash
         run: |
           cd openwrt/bin/targets/*/*
+          DATE=$(date +%Y.%m.%d)
+          # 固件文件名带日期，和 LEDE 的产物彻底区分开
           for file in *rockchip-armv8-*.gz; do
-            new_name=$(echo "$file" | sed 's/rockchip-armv8-//')
-            mv -v "$file" "$new_name"
+            new_name=$(echo "$file" | sed 's/rockchip-armv8-//; s/^immortalwrt-//')
+            mv -v "$file" "immortalwrt_${DATE}_${new_name}"
           done
-          for file in *rockchip-armv8-*.manifest; do
-            new_name=$(echo "$file" | sed 's/rockchip-armv8-//')
-            mv -v "$file" "$new_name"
+          # manifest / buildinfo 也统一加日期前缀，避免两个 Release 里撞名
+          for f in *.manifest; do
+            base=$(echo "$f" | sed 's/^[^-]*-//')
+            mv -v "$f" "immortalwrt_${DATE}_${base}"
           done
-          # 重新生成校验和，覆盖改名后的固件、manifest 与 config.buildinfo
+          for f in config.buildinfo feeds.buildinfo version.buildinfo; do
+            [ -e "$f" ] && mv -v "$f" "immortalwrt_${DATE}_${f}"
+          done
+          # 重新生成校验和，覆盖改名后的固件、manifest 与 buildinfo
           rm -f sha256sums
-          sha256sum *.gz *.manifest config.buildinfo > sha256sums
+          sha256sum *.gz *.manifest *buildinfo > sha256sums
           ls -lh
 
       - name: 上传固件目录
@@ -223,8 +234,11 @@ jobs:
         id: tag
         if: steps.organize.outputs.status == 'success' && !cancelled()
         run: |
-          echo -e "ImmortalWrt rockchip平台 HINLINK H66K\n ip地址 : 192.168.2.1" >> release.txt
-          echo "release_tag=$(date +"%Y.%m.%d_Rockchip")" >> $GITHUB_OUTPUT
+          DATE=$(date +%Y.%m.%d)
+          echo -e "ImmortalWrt rockchip平台 HINLINK H66K\n 编译日期 : $DATE\n ip地址 : 192.168.2.1" >> release.txt
+          echo "release_date=$DATE" >> $GITHUB_OUTPUT
+          # 带 _ImmortalWrt 后缀，和 LEDE 的 Release 分开
+          echo "release_tag=${DATE}_Rockchip_ImmortalWrt" >> $GITHUB_OUTPUT
           echo "status=success" >> $GITHUB_OUTPUT
 
       - name: 上传固件到发布
@@ -232,5 +246,6 @@ jobs:
         if: steps.tag.outputs.status == 'success' && !cancelled()
         with:
           tag_name: ${{ steps.tag.outputs.release_tag }}
+          name: ImmortalWrt H66K ${{ steps.tag.outputs.release_date }}
           body_path: release.txt
           files: ${{ env.FIRMWARE }}/*
