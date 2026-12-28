@@ -8,8 +8,8 @@ on:
   repository_dispatch:
   workflow_dispatch:
   schedule:
-    - cron: 0 20 * * 2
-    # 分,时,日,月,周。每周三 04:00（北京时间）执行一次
+    - cron: 0 20 2 * *
+    # 分,时,日,月,周。每月 3 号 04:00（北京时间）执行一次。
 
 env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -115,6 +115,10 @@ jobs:
       - name: 安装 feeds
         run: |
           cd openwrt
+          # video（qt5/qt6/多媒体）我们一个都不用，而且它的 qt5base/Config.in 在 master 上会报
+          # "recursive dependency detected"，会干扰后面的 make defconfig，直接去掉这个 feed
+          sed -i '/^src-git video /d' feeds.conf.default || true
+          grep -n '^src-git' feeds.conf.default
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
@@ -130,11 +134,16 @@ jobs:
         run: |
           cd openwrt
           make defconfig
-          grep -q 'CONFIG_TARGET_DEVICE_rockchip_armv8_DEVICE_hinlink_h66k=y' .config \
-            || { echo "设备 hinlink_h66k 没有选中，注入步骤失败"; exit 1; }
+          echo "=== tmp/.targetinfo 里的 H66K（为空说明注入没生效） ==="
+          grep -i 'hinlink' tmp/.targetinfo || true
+          echo "=== .config 里的 target / 设备 ==="
+          grep -E '^CONFIG_TARGET_' .config || true
+          # 没开 MULTI_PROFILE 时设备符号是 TARGET_<板>_<子目标>_DEVICE_<设备>
+          grep -q 'CONFIG_TARGET_rockchip_armv8_DEVICE_hinlink_h66k=y' .config \
+            || { echo "设备 hinlink_h66k 没有选中（检查 configs/immortalwrt-h66k.target 的符号写法）"; exit 1; }
           grep -q 'CONFIG_PACKAGE_luci-app-rtp2httpd=y' .config \
             || { echo "rtp2httpd 没有被选中"; exit 1; }
-          grep -E '^CONFIG_TARGET_ROOTFS_(SQUASHFS|EXT4FS|PARTSIZE)=' .config
+          grep -E '^CONFIG_TARGET_ROOTFS_(SQUASHFS|EXT4FS|PARTSIZE)=' .config || true
           make download -j8 V=10
           find dl -size -1024c -exec ls -l {} \;
           find dl -size -1024c -exec rm -f {} \;
