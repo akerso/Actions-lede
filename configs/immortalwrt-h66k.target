@@ -1,12 +1,9 @@
-TARGET_MULTI_PROFILE）
+# ImmortalWrt target config for HINLINK H66K (RK3568), aligned with Actions-lede
+
 CONFIG_TARGET_rockchip=y
 CONFIG_TARGET_rockchip_armv8=y
 CONFIG_TARGET_rockchip_armv8_DEVICE_hinlink_h66k=y
-
-# rootfs
 CONFIG_TARGET_ROOTFS_EXT4FS=n
 CONFIG_TARGET_ROOTFS_SQUASHFS=y
 CONFIG_TARGET_ROOTFS_PARTSIZE=300
-
-# luci
 CONFIG_PACKAGE_luci-app-cpufreq=y
